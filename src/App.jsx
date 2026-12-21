@@ -115,7 +115,7 @@ export default function App() {
 
   return (
     <div style={S.root}>
-      <style>{GLOBAL_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: GLOBAL_CSS }} />
 
       <Navigation scrolled={scrolled} activeNav={activeNav} scrollTo={scrollTo} />
       <HeroSection scrollTo={scrollTo} stars={stars} />

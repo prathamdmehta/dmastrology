@@ -286,7 +286,7 @@ const reply = data?.reply || "The cosmic signal was unclear. Please try again. �
 
   return (
     <>
-      <style>{CHAT_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: CHAT_CSS }} />
 
       {/* ── Chat Window ── */}
       {open && (

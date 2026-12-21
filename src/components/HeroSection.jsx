@@ -77,35 +77,40 @@ export default function HeroSection({ scrollTo, stars }) {
           ✦ &nbsp;Vedic Astrology · Vaastu · Numerology · Feng Shui&nbsp; ✦
         </span>
 
+        {/* One H1 for SEO; the two spans keep the original two-line look */}
         <h1
           style={{
             fontFamily: "'Cinzel', serif",
             fontSize: "clamp(2.8rem, 7.5vw, 5.8rem)",
-            fontWeight: 700,
             lineHeight: 1.08,
-            letterSpacing: "0.06em",
-            color: "#E8D5B0",
-            animation: "fadeUp 1s ease 0.15s both",
-          }}
-        >
-          DR. DHARMESH
-        </h1>
-        <h1
-          style={{
-            fontFamily: "'Cinzel', serif",
-            fontSize: "clamp(2.8rem, 7.5vw, 5.8rem)",
-            fontWeight: 400,
-            lineHeight: 1.08,
-            letterSpacing: "0.14em",
-            background: "linear-gradient(135deg, #C49030 0%, #F0D080 50%, #C49030 100%)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-            animation: "fadeUp 1s ease 0.3s both",
             marginBottom: "2.2rem",
           }}
         >
-          M. MEHTA
+          <span
+            style={{
+              display: "block",
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              color: "#E8D5B0",
+              animation: "fadeUp 1s ease 0.15s both",
+            }}
+          >
+            DR. DHARMESH
+          </span>
+          <span
+            style={{
+              display: "block",
+              fontWeight: 400,
+              letterSpacing: "0.14em",
+              background: "linear-gradient(135deg, #C49030 0%, #F0D080 50%, #C49030 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+              animation: "fadeUp 1s ease 0.3s both",
+            }}
+          >
+            M. MEHTA
+          </span>
         </h1>
 
         <div className="divider" />
