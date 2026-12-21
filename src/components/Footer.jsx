@@ -1,4 +1,9 @@
 import { CHANNEL_URL, INSTAGRAM, FACEBOOK } from "../constants";
+import { SERVICE_PAGES } from "../content/services";
+import { VIDEO_PAGES } from "../content/videos";
+
+const linkStyle = { color: "#9b7e4f", textDecoration: "none", fontFamily: "'Cormorant Garamond', serif", fontSize: "1rem", lineHeight: 1.9 };
+const headStyle = { fontFamily: "'Cinzel', serif", color: "#D4A843", fontSize: "0.7rem", letterSpacing: "0.14em", marginBottom: "0.6rem" };
 
 export default function Footer() {
   return (
@@ -9,6 +14,36 @@ export default function Footer() {
         padding: "2.2rem 5%",
       }}
     >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))",
+          gap: "1.5rem",
+          maxWidth: 1100,
+          margin: "0 auto 2rem",
+        }}
+      >
+        <div>
+          <div style={headStyle}>DM ASTROLOGY</div>
+          <a href="/" style={{ ...linkStyle, display: "block" }}>Home</a>
+          <a href="/about" style={{ ...linkStyle, display: "block" }}>About Dr. Mehta</a>
+          <a href="/#pricing" style={{ ...linkStyle, display: "block" }}>Pricing</a>
+          <a href="/#contact" style={{ ...linkStyle, display: "block" }}>Book a Consultation</a>
+        </div>
+        <div>
+          <div style={headStyle}>SERVICES</div>
+          {SERVICE_PAGES.map((s) => (
+            <a key={s.slug} href={`/services/${s.slug}`} style={{ ...linkStyle, display: "block" }}>{s.title}</a>
+          ))}
+        </div>
+        <div>
+          <div style={headStyle}>LEARN</div>
+          <a href="/videos" style={{ ...linkStyle, display: "block" }}>All video lessons</a>
+          {VIDEO_PAGES.map((v) => (
+            <a key={v.slug} href={`/videos/${v.slug}`} style={{ ...linkStyle, display: "block" }}>{v.title}</a>
+          ))}
+        </div>
+      </div>
       <div
         style={{
           display: "flex",

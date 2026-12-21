@@ -30,9 +30,20 @@ export default defineConfig(({ isSsrBuild }) => ({
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
-          navigateFallbackDenylist: [/^\/robots\.txt$/, /^\/sitemap\.xml$/],
+          globPatterns: ['**/*.{js,css,png,svg,ico,woff2}', 'index.html'],
+          // Every page is its own pre-rendered HTML file, so don't answer page requests with the
+          // home page. Pages are fetched from the network first and kept for offline use.
+          navigateFallback: null,
           runtimeCaching: [
+            {
+              urlPattern: ({ request }) => request.mode === 'navigate',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'pages',
+                networkTimeoutSeconds: 4,
+                expiration: { maxEntries: 40 },
+              },
+            },
             {
               // Google Fonts stylesheets
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -51,7 +62,7 @@ export default defineConfig(({ isSsrBuild }) => ({
             },
             {
               // YouTube video thumbnails
-              urlPattern: /^https:\/\/img\.youtube\.com\/.*/i,
+              urlPattern: /^https:\/\/(img\.youtube\.com|i\.ytimg\.com)\/.*/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'yt-thumbnails',
