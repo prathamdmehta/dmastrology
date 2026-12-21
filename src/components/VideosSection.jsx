@@ -109,6 +109,19 @@ export default function VideosSection() {
     {v.views} views
   </div>
 </div>
+            {/* Visible title so Google can read what each video is about */}
+            <h3
+              style={{
+                fontFamily: "'Cormorant Garamond', serif",
+                fontSize: "1rem",
+                fontWeight: 500,
+                color: "#E8D5B0",
+                lineHeight: 1.35,
+                padding: "0.75rem 0.85rem 0.9rem",
+              }}
+            >
+              {v.title}
+            </h3>
           </a>
         ))}
       </div>
