@@ -9,6 +9,7 @@ import PricingSection from "./components/PricingSection";
 // import BlogSection from "./components/BlogSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
+import InstallPrompt from "./components/InstallPrompt";
 
 
 export default function App() {
@@ -126,6 +127,7 @@ export default function App() {
       {/* <BlogSection blogPost={blogPost} blogLoading={blogLoading} fetchBlog={fetchBlog} /> */}
       <ContactSection scrollTo={scrollTo} />
       <Footer />
+      <InstallPrompt />
     </div>
   );
 }
