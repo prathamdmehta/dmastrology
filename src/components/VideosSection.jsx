@@ -1,4 +1,5 @@
 import { VIDEOS, CHANNEL_URL } from "../constants";
+import { VIDEO_PAGES } from "../content/videos";
 
 function getVideoId(url) {
   try {
@@ -48,11 +49,13 @@ export default function VideosSection() {
         }}
       >
         {VIDEOS.map((v, i) => (
+          (() => {
+            const page = VIDEO_PAGES.find((p) => p.youtubeId === getVideoId(v.url));
+            return (
           <a
             key={i}
-            href={v.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={page ? `/videos/${page.slug}` : v.url}
+            {...(page ? {} : { target: "_blank", rel: "noopener noreferrer" })}
             className="video-card"
           >
             {/* Thumbnail placeholder */}
@@ -123,10 +126,15 @@ export default function VideosSection() {
               {v.title}
             </h3>
           </a>
+            );
+          })()
         ))}
       </div>
 
       <div style={{ textAlign: "center", marginTop: "3rem" }}>
+        <a className="btn-gold" href="/videos" style={{ marginRight: "0.8rem", textDecoration: "none" }}>
+          Read the Lessons
+        </a>
         <a className="btn-outline" href={CHANNEL_URL} target="_blank" rel="noopener noreferrer">
           Visit YouTube Channel ↗
         </a>

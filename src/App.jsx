@@ -10,9 +10,15 @@ import PricingSection from "./components/PricingSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import InstallPrompt from "./components/InstallPrompt";
+import AboutPage from "./pages/AboutPage";
+import ServicePage from "./pages/ServicePage";
+import { VideosIndexPage, VideoPage } from "./pages/VideoPages";
+import { findRoute } from "./routes";
 
 
-export default function App() {
+export default function App({ path = "/" }) {
+  const route = findRoute(path) || { page: "home" };
+  const isHome = route.page === "home";
   const [scrolled, setScrolled] = useState(false);
   const [activeNav, setActiveNav] = useState("home");
   const [blogPost, setBlogPost] = useState(null);
@@ -34,6 +40,7 @@ export default function App() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 60);
+      if (!isHome) return;
       const ids = ["home", "services", "videos", "pricing", "blog", "contact"];
       for (let i = ids.length - 1; i >= 0; i--) {
         const el = document.getElementById(ids[i]);
@@ -118,14 +125,26 @@ export default function App() {
     <div style={S.root}>
       <style dangerouslySetInnerHTML={{ __html: GLOBAL_CSS }} />
 
-      <Navigation scrolled={scrolled} activeNav={activeNav} scrollTo={scrollTo} />
-      <HeroSection scrollTo={scrollTo} stars={stars} />
+      <Navigation scrolled={scrolled} activeNav={isHome ? activeNav : route.page} isHome={isHome} scrollTo={scrollTo} />
+      {isHome ? (
+        <>
+          <HeroSection scrollTo={scrollTo} stars={stars} />
+          <ServicesSection />
+          <VideosSection />
+          <PricingSection scrollTo={scrollTo} />
+          {/* <BlogSection blogPost={blogPost} blogLoading={blogLoading} fetchBlog={fetchBlog} /> */}
+          <ContactSection scrollTo={scrollTo} />
+        </>
+      ) : route.page === "about" ? (
+        <AboutPage />
+      ) : route.page === "service" ? (
+        <ServicePage slug={route.slug} />
+      ) : route.page === "videos" ? (
+        <VideosIndexPage />
+      ) : (
+        <VideoPage slug={route.slug} />
+      )}
       <AstroChat />
-      <ServicesSection />
-      <VideosSection />
-      <PricingSection scrollTo={scrollTo} />
-      {/* <BlogSection blogPost={blogPost} blogLoading={blogLoading} fetchBlog={fetchBlog} /> */}
-      <ContactSection scrollTo={scrollTo} />
       <Footer />
       <InstallPrompt />
     </div>

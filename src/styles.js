@@ -203,6 +203,8 @@ export const GLOBAL_CSS = `
     transform: translateX(4px);
   }
 
+  .nav-burger { display: none; }
+
   @media (max-width: 900px) {
     .services-grid { grid-template-columns: repeat(2, 1fr) !important; }
     .plans-grid    { grid-template-columns: repeat(2, 1fr) !important; }
@@ -217,5 +219,6 @@ export const GLOBAL_CSS = `
     .contact-cols  { flex-direction: column !important; }
     .stats-row     { flex-wrap: wrap !important; }
     .nav-links     { display: none !important; }
+    .nav-burger    { display: block !important; }
   }
 `;

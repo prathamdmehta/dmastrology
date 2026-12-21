@@ -1,4 +1,5 @@
 import { SERVICES, ABOUT_TEXT } from "../constants";
+import { SERVICE_PAGES } from "../content/services";
 
 export default function ServicesSection() {
   const S = {
@@ -65,6 +66,18 @@ export default function ServicesSection() {
             <div>{svc.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>
           </div>
         ))}
+      </div>
+
+      {/* Specialisation pages */}
+      <div style={{ maxWidth: 1200, margin: "3rem auto 0", textAlign: "center" }}>
+        <span className="section-tag" style={{ marginBottom: "1.2rem" }}>Specialisations</span>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.8rem", justifyContent: "center", marginTop: "1rem" }}>
+          {SERVICE_PAGES.map((sp) => (
+            <a key={sp.slug} href={`/services/${sp.slug}`} className="btn-outline" style={{ textDecoration: "none" }}>
+              {sp.nav}
+            </a>
+          ))}
+        </div>
       </div>
 
       {/* About card */}
