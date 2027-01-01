@@ -62,7 +62,7 @@ export default function NotifyButton({ align = "center" }) {
       });
       if (!res.ok) throw new Error("server");
       setState("subscribed");
-      setMsg("You'll get a notification when Dr. Mehta uploads a new video.");
+      setMsg("You'll get a short astrology tip every morning and an alert when Dr. Mehta uploads a new video.");
     } catch {
       setState("error");
       setMsg("Couldn't turn on notifications. Please try again.");
@@ -98,7 +98,7 @@ export default function NotifyButton({ align = "center" }) {
     return (
       <div style={wrap}>
         <p style={{ ...note, fontStyle: "normal", color: "#c9b48a" }}>
-          🔔 To get new-video notifications on iPhone, tap <b>Share</b> → <b>Add to Home Screen</b>, then open DM
+          🔔 To get daily tips and new-video alerts on iPhone, tap <b>Share</b> → <b>Add to Home Screen</b>, then open DM
           Astrology from your Home Screen.
         </p>
       </div>
@@ -119,7 +119,7 @@ export default function NotifyButton({ align = "center" }) {
         </button>
       ) : (
         <button className="btn-gold" onClick={subscribe} disabled={state === "busy"}>
-          {state === "busy" ? "Please wait…" : "🔔 Get notified of new videos"}
+          {state === "busy" ? "Please wait…" : "🔔 Get daily tips & new video alerts"}
         </button>
       )}
       {msg && <p style={note}>{msg}</p>}
