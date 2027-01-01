@@ -284,7 +284,7 @@ export default function AstroChat() {
 
   // Render the reply: **bold**, plus headings and list items if the model uses them anyway.
   const renderInline = (text, keyPrefix) =>
-    text.split(/\*\*(.*?)\*\*/g).map((part, i) =>
+    text.split(/\*\*(.*?)\*\*/g).map((part, i) => i % 2 === 1 ? part : part.replace(/\*\*/g, "")).map((part, i) =>
       i % 2 === 1
         ? <strong key={`${keyPrefix}-${i}`} style={{ color: "#D4A843", fontWeight: 600 }}>{part}</strong>
         : part

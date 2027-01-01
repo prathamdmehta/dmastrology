@@ -80,35 +80,61 @@ export default async function handler(req, res) {
     });
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  // Ask once; if the model stops without writing any text (e.g. stop_reason "refusal"), retry once.
+  const deadline = Date.now() + 26000;
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 500, system: SYSTEM_PROMPT, messages }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      // Logged for you in Vercel → Logs; visitors get a friendly message.
-      console.error("Anthropic API error:", r.status, JSON.stringify(data).slice(0, 500));
-      const busy = r.status === 429 || r.status === 529 || r.status >= 500;
-      return res.status(502).json({
-        error: busy
-          ? "The assistant is very busy right now. Please try again in a minute."
-          : "The assistant is unavailable at the moment. Please try again later.",
-      });
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const result = await askClaude(apiKey, messages, Math.max(5000, deadline - Date.now()));
+      if (result.error) return res.status(result.status).json({ error: result.error });
+      if (result.reply) return res.status(200).json({ reply: result.reply });
+      console.error(`empty reply (attempt ${attempt}): stop_reason=${result.stopReason} blocks=${result.blockTypes}`);
+      if (Date.now() > deadline - 6000) break;
     }
-    const reply = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
-    if (!reply) return res.status(502).json({ error: "No answer came back. Please try again." });
-    return res.status(200).json({ reply });
+    return res.status(200).json({
+      reply:
+        "I couldn't give a proper answer to that one. For personal questions about your own chart, marriage or career timing, Dr. Mehta can study your full Kundali in a consultation: https://dmastrology.com/#contact ✦",
+    });
   } catch (err) {
     const timedOut = err.name === "AbortError";
     console.error("chat failed:", timedOut ? "timeout" : err);
     return res.status(504).json({
       error: timedOut ? "That took too long. Please try again with a shorter question." : "Something went wrong. Please try again.",
     });
+  }
+}
+
+async function askClaude(apiKey, messages, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: SYSTEM_PROMPT, messages }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      // Logged for you in Vercel → Logs; visitors get a friendly message.
+      console.error("Anthropic API error:", r.status, JSON.stringify(data).slice(0, 500));
+      const busy = r.status === 429 || r.status === 529 || r.status >= 500;
+      return {
+        status: 502,
+        error: busy
+          ? "The assistant is very busy right now. Please try again in a minute."
+          : "The assistant is unavailable at the moment. Please try again later.",
+      };
+    }
+    const blocks = data.content || [];
+    let reply = blocks.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+    if (data.stop_reason === "max_tokens" && reply) {
+      // Hit the length limit mid-answer: cut back to the last complete sentence so it never ends mid-word.
+      console.error("reply hit max_tokens; trimming to last full sentence");
+      const end = Math.max(reply.lastIndexOf(". "), reply.lastIndexOf(".\n"), reply.lastIndexOf("! "), reply.lastIndexOf("? "));
+      if (end > 40) reply = reply.slice(0, end + 1);
+      reply = reply.split("**").length % 2 === 0 ? reply.replace(/\*\*(?!.*\*\*)/s, "") : reply; // drop an unclosed **
+    }
+    return { reply, stopReason: data.stop_reason, blockTypes: blocks.map((b) => b.type).join(",") || "none" };
   } finally {
     clearTimeout(timer);
   }
