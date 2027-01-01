@@ -111,7 +111,7 @@ async function askClaude(apiKey, messages, timeoutMs) {
       method: "POST",
       signal: controller.signal,
       headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 500, system: SYSTEM_PROMPT, messages }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: SYSTEM_PROMPT, messages }),
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -126,7 +126,14 @@ async function askClaude(apiKey, messages, timeoutMs) {
       };
     }
     const blocks = data.content || [];
-    const reply = blocks.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+    let reply = blocks.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+    if (data.stop_reason === "max_tokens" && reply) {
+      // Hit the length limit mid-answer: cut back to the last complete sentence so it never ends mid-word.
+      console.error("reply hit max_tokens; trimming to last full sentence");
+      const end = Math.max(reply.lastIndexOf(". "), reply.lastIndexOf(".\n"), reply.lastIndexOf("! "), reply.lastIndexOf("? "));
+      if (end > 40) reply = reply.slice(0, end + 1);
+      reply = reply.split("**").length % 2 === 0 ? reply.replace(/\*\*(?!.*\*\*)/s, "") : reply; // drop an unclosed **
+    }
     return { reply, stopReason: data.stop_reason, blockTypes: blocks.map((b) => b.type).join(",") || "none" };
   } finally {
     clearTimeout(timer);
