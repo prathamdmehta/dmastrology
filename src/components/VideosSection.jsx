@@ -1,5 +1,6 @@
 import { VIDEOS, CHANNEL_URL } from "../constants";
 import { VIDEO_PAGES } from "../content/videos";
+import NotifyButton from "./NotifyButton";
 
 function getVideoId(url) {
   try {
@@ -138,6 +139,7 @@ export default function VideosSection() {
         <a className="btn-outline" href={CHANNEL_URL} target="_blank" rel="noopener noreferrer">
           Visit YouTube Channel ↗
         </a>
+        <NotifyButton />
       </div>
     </section>
   );

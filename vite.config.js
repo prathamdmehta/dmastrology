@@ -9,7 +9,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     !isSsrBuild &&
       VitePWA({
         registerType: 'autoUpdate', // new deploys update the installed app automatically
-        includeAssets: ['favicon-48x48.png', 'apple-touch-icon.png', 'robots.txt'],
+        includeAssets: ['favicon-48x48.png', 'apple-touch-icon.png', 'robots.txt', 'push-sw.js'],
         manifest: {
           name: 'DM Astrology – Dr. Dharmesh M. Mehta',
           short_name: 'DM Astrology',
@@ -30,6 +30,7 @@ export default defineConfig(({ isSsrBuild }) => ({
           ],
         },
         workbox: {
+          importScripts: ['push-sw.js'], // push-notification handlers (public/push-sw.js)
           globPatterns: ['**/*.{js,css,png,svg,ico,woff2}', 'index.html'],
           // Every page is its own pre-rendered HTML file, so don't answer page requests with the
           // home page. Pages are fetched from the network first and kept for offline use.

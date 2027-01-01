@@ -1,0 +1,42 @@
+# Send a custom push notification to everyone subscribed on dmastrology.com.
+# Run it from GitHub: Actions tab -> "Send notification" -> Run workflow.
+name: Send notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Title (e.g. Live Q&A this Sunday)"
+        required: true
+        default: "DM Astrology"
+      body:
+        description: "Message"
+        required: true
+      url:
+        description: "Link to open when tapped"
+        required: true
+        default: "https://dmastrology.com/"
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send
+        env:
+          NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          URL: ${{ inputs.url }}
+        run: |
+          node -e '
+            (async () => {
+              const res = await fetch("https://dmastrology.com/api/notify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.NOTIFY_SECRET}` },
+                body: JSON.stringify({ title: process.env.TITLE, body: process.env.BODY, url: process.env.URL }),
+              });
+              const text = await res.text();
+              console.log(res.status, text);
+              if (!res.ok) process.exit(1);
+            })();
+          '

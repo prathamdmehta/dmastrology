@@ -2,6 +2,7 @@ import { useState } from "react";
 import PageShell, { pageStyles as S, Bullets, Breadcrumbs, BookingCta } from "./PageShell";
 import { VIDEO_PAGES } from "../content/videos";
 import { CHANNEL_URL } from "../constants";
+import NotifyButton from "../components/NotifyButton";
 
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
@@ -96,6 +97,7 @@ export function VideosIndexPage() {
         The most recent and most-watched lessons from the DM Astrology YouTube channel, each with a written
         summary of the key points.
       </p>
+      <NotifyButton align="left" />
       {[
         ["recent", "Most Recent"],
         ["popular", "Most Watched"],
