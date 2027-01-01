@@ -59,7 +59,7 @@ export const ROUTES = [
     page: "videos",
     title: "Vedic Astrology Videos by Dr. Dharmesh M. Mehta | DM Astrology",
     description:
-      "Watch and read Dr. Dharmesh M. Mehta's most popular Vedic astrology lessons: miracle degrees, life purpose from the ascendant and Navamsha, Saturn and more.",
+      "Dr. Dharmesh M. Mehta's most recent and most-watched Vedic astrology lessons with written summaries: 2027 horoscope, 2027 world predictions, Jupiter retrograde, miracle degrees, life purpose and Saturn.",
     schema: [crumbs([["Home", "/"], ["Videos", "/videos"]])],
     priority: "0.7",
   },
