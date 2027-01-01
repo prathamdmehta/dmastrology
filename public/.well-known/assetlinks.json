@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dmastrology.app",
+      "sha256_cert_fingerprints": [
+        "FA:64:AA:54:9F:6D:93:83:F3:F2:18:92:21:6E:BD:AC:B4:14:21:4C:2B:B8:A9:36:DC:8B:07:CD:BE:FD:F2:AC"
+      ]
+    }
+  }
+]
