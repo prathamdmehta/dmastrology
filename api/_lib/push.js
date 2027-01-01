@@ -21,9 +21,13 @@ export function getRedis() {
 export const pushSender = { send: sendNotification };
 
 export function configureWebPush() {
-  const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env;
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) throw new Error("VAPID keys are not configured");
-  setVapidDetails(VAPID_SUBJECT || "mailto:jyotishdharmesh@gmail.com", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  // .trim() guards against spaces or line breaks picked up when pasting into the Vercel dashboard.
+  const pub = (process.env.VAPID_PUBLIC_KEY || "").trim();
+  const priv = (process.env.VAPID_PRIVATE_KEY || "").trim();
+  let subject = (process.env.VAPID_SUBJECT || "").trim() || "mailto:jyotishdharmesh@gmail.com";
+  if (!/^(mailto:|https:)/.test(subject)) subject = `mailto:${subject}`; // accept a bare email address
+  if (!pub || !priv) throw new Error("VAPID keys are not configured");
+  setVapidDetails(subject, pub, priv);
   return pushSender;
 }
 

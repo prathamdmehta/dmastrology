@@ -49,6 +49,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, subscribers: subs.length, sent, removed: expired.length });
   } catch (err) {
     console.error("notify failed:", err);
-    return res.status(500).json({ error: "Could not send notifications" });
+    // Only reachable with the secret, so it's safe to say what went wrong (never echoes key values).
+    return res.status(500).json({ error: "Could not send notifications", reason: String(err.message || err).slice(0, 200) });
   }
 }
