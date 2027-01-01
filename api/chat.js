@@ -80,8 +80,32 @@ export default async function handler(req, res) {
     });
   }
 
+  // Ask once; if the model stops without writing any text (e.g. stop_reason "refusal"), retry once.
+  const deadline = Date.now() + 26000;
+  try {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const result = await askClaude(apiKey, messages, Math.max(5000, deadline - Date.now()));
+      if (result.error) return res.status(result.status).json({ error: result.error });
+      if (result.reply) return res.status(200).json({ reply: result.reply });
+      console.error(`empty reply (attempt ${attempt}): stop_reason=${result.stopReason} blocks=${result.blockTypes}`);
+      if (Date.now() > deadline - 6000) break;
+    }
+    return res.status(200).json({
+      reply:
+        "I couldn't give a proper answer to that one. For personal questions about your own chart, marriage or career timing, Dr. Mehta can study your full Kundali in a consultation: https://dmastrology.com/#contact ✦",
+    });
+  } catch (err) {
+    const timedOut = err.name === "AbortError";
+    console.error("chat failed:", timedOut ? "timeout" : err);
+    return res.status(504).json({
+      error: timedOut ? "That took too long. Please try again with a shorter question." : "Something went wrong. Please try again.",
+    });
+  }
+}
+
+async function askClaude(apiKey, messages, timeoutMs) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -94,21 +118,16 @@ export default async function handler(req, res) {
       // Logged for you in Vercel → Logs; visitors get a friendly message.
       console.error("Anthropic API error:", r.status, JSON.stringify(data).slice(0, 500));
       const busy = r.status === 429 || r.status === 529 || r.status >= 500;
-      return res.status(502).json({
+      return {
+        status: 502,
         error: busy
           ? "The assistant is very busy right now. Please try again in a minute."
           : "The assistant is unavailable at the moment. Please try again later.",
-      });
+      };
     }
-    const reply = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
-    if (!reply) return res.status(502).json({ error: "No answer came back. Please try again." });
-    return res.status(200).json({ reply });
-  } catch (err) {
-    const timedOut = err.name === "AbortError";
-    console.error("chat failed:", timedOut ? "timeout" : err);
-    return res.status(504).json({
-      error: timedOut ? "That took too long. Please try again with a shorter question." : "Something went wrong. Please try again.",
-    });
+    const blocks = data.content || [];
+    const reply = blocks.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+    return { reply, stopReason: data.stop_reason, blockTypes: blocks.map((b) => b.type).join(",") || "none" };
   } finally {
     clearTimeout(timer);
   }
