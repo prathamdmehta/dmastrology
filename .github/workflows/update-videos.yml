@@ -1,0 +1,50 @@
+# Checks the DM Astrology YouTube channel twice a day. If there is a new upload,
+# it commits the refreshed video list, and Vercel redeploys the site automatically.
+name: Update latest videos
+
+on:
+  schedule:
+    - cron: "23 7,17 * * *" # 07:23 and 17:23 UTC (12:53 and 22:53 IST)
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-videos
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch latest videos from the channel
+        run: node scripts/fetch-videos.mjs
+
+      # View counts change all the time; only commit when the videos themselves change.
+      - name: Check for new or removed videos
+        id: check
+        run: |
+          git show HEAD:src/data/latest-videos.json > /tmp/old.json
+          node -e '
+            const fs = require("fs");
+            const urls = (f) => JSON.parse(fs.readFileSync(f, "utf8")).map((v) => v.url).join("\n");
+            const changed = urls("/tmp/old.json") !== urls("src/data/latest-videos.json");
+            console.log(changed ? "Video list changed" : "No new videos");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+          '
+
+      - name: Commit updated list
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/latest-videos.json
+          git commit -m "Update latest videos from YouTube"
+          git push
