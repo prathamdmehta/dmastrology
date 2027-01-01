@@ -23,6 +23,15 @@ export default defineConfig(({ isSsrBuild }) => ({
           background_color: '#040612',
           theme_color: '#040612',
           categories: ['lifestyle', 'education'],
+          lang: 'en',
+          dir: 'ltr',
+          screenshots: [
+            { src: 'screenshots/mobile-home.png', sizes: '1080x1920', type: 'image/png', form_factor: 'narrow', label: 'Dr. Dharmesh M. Mehta – Vedic astrology, Vastu and numerology' },
+            { src: 'screenshots/mobile-kundli.png', sizes: '1080x1920', type: 'image/png', form_factor: 'narrow', label: 'Kundli reading and consultations' },
+            { src: 'screenshots/mobile-horoscope.png', sizes: '1080x1920', type: 'image/png', form_factor: 'narrow', label: '2027 yearly horoscope for all 12 signs' },
+            { src: 'screenshots/mobile-about.png', sizes: '1080x1920', type: 'image/png', form_factor: 'narrow', label: 'About Dr. Mehta' },
+            { src: 'screenshots/wide-home.png', sizes: '1920x1080', type: 'image/png', form_factor: 'wide', label: 'DM Astrology on desktop' },
+          ],
           icons: [
             { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
             { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -32,6 +41,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         workbox: {
           importScripts: ['push-sw.js'], // push-notification handlers (public/push-sw.js)
           globPatterns: ['**/*.{js,css,png,svg,ico,woff2}', 'index.html'],
+          globIgnores: ['screenshots/**'], // only used by install prompts / stores, not needed offline
           // Every page is its own pre-rendered HTML file, so don't answer page requests with the
           // home page. Pages are fetched from the network first and kept for offline use.
           navigateFallback: null,
