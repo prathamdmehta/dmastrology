@@ -48,3 +48,34 @@ jobs:
           git add src/data/latest-videos.json
           git commit -m "Update latest videos from YouTube"
           git push
+
+      # Push notification to everyone who tapped "Get notified" on the site.
+      - name: Notify subscribers about new videos
+        if: steps.check.outputs.changed == 'true'
+        env:
+          NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+        run: |
+          if [ -z "$NOTIFY_SECRET" ]; then echo "NOTIFY_SECRET not set; skipping"; exit 0; fi
+          node -e '
+            const fs = require("fs");
+            const oldUrls = new Set(JSON.parse(fs.readFileSync("/tmp/old.json", "utf8")).map((v) => v.url));
+            const fresh = JSON.parse(fs.readFileSync("src/data/latest-videos.json", "utf8"))
+              .filter((v) => !oldUrls.has(v.url))
+              .slice(0, 3); // at most 3 notifications per run
+            (async () => {
+              for (const v of fresh) {
+                const id = v.url.split("/").pop();
+                const res = await fetch("https://dmastrology.com/api/notify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.NOTIFY_SECRET}` },
+                  body: JSON.stringify({
+                    title: "New video from Dr. Dharmesh M. Mehta",
+                    body: v.title,
+                    url: `https://www.youtube.com/watch?v=${id}`,
+                    image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+                  }),
+                });
+                console.log(v.title, "->", res.status, await res.text());
+              }
+            })();
+          '
