@@ -23,7 +23,7 @@ export default function VideosSection() {
   return (
     <section id="videos" style={S.section("#060A18")}>
       <span className="section-tag">From the Channel</span>
-      <h2 className="section-title">Popular Videos</h2>
+      <h2 className="section-title">Latest Videos</h2>
       <div className="divider" style={{ marginBottom: "0.8rem" }} />
       <p
         style={{
