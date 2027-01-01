@@ -1,0 +1,21 @@
+# Sends one morning notification a day to everyone subscribed on dmastrology.com.
+# Messages live in scripts/daily-notification.mjs.
+name: Daily morning notification
+
+on:
+  schedule:
+    - cron: "37 2 * * *" # 02:37 UTC = 08:07 India time
+  workflow_dispatch: # run by hand from the Actions tab to test
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send today's notification
+        env:
+          NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+        run: node scripts/daily-notification.mjs
