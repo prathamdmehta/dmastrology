@@ -63,9 +63,16 @@ export default function NotifyButton({ align = "center" }) {
       if (!res.ok) throw new Error("server");
       setState("subscribed");
       setMsg("You'll get a short astrology tip every morning and an alert when Dr. Mehta uploads a new video.");
-    } catch {
+    } catch (err) {
       setState("error");
-      setMsg("Couldn't turn on notifications. Please try again.");
+      const isBrave = !!(navigator.brave && (await navigator.brave.isBrave().catch(() => false)));
+      if (isBrave) {
+        setMsg("Brave blocks notifications by default. Open brave://settings/privacy, turn on \"Use Google services for push messaging\", restart Brave and try again — or open this site in Chrome.");
+      } else if (err && err.message === "server") {
+        setMsg("Couldn't reach the server. Please try again in a moment.");
+      } else {
+        setMsg("Couldn't turn on notifications in this browser. Please try again, or open this site in Chrome.");
+      }
     }
   };
 
