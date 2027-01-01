@@ -242,29 +242,35 @@ export default function AstroChat() {
     setInput("");
     setLoading(true);
 
+    // Replies come from /api/chat (Vercel function in api/chat.js).
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 35000);
+    let reply;
     try {
-      const res = await fetch("https://dm-astrology-api.onrender.com/api/chat", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    messages: newMessages
-      .filter((m) => m.role !== "welcome")
-      .map((m) => ({ role: m.role, content: m.content })),
-  }),
-});
-const data = await res.json();
-const reply = data?.reply || "The cosmic signal was unclear. Please try again. ✦";
-
-      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
-
-      // Show unread badge if chat is closed
-      if (!open) setUnread(true);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: "The stars are momentarily veiled. Please try again. ✦" },
-      ]);
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          messages: newMessages
+            .filter((m) => m.role === "user" || m.role === "assistant")
+            .map((m) => ({ role: m.role, content: m.content })),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      reply = res.ok && data.reply ? data.reply : data.error || "The stars are momentarily veiled. Please try again. ✦";
+    } catch (err) {
+      reply =
+        err && err.name === "AbortError"
+          ? "That took longer than expected. Please try again. ✦"
+          : "Couldn't connect. Please check your internet connection and try again. ✦";
+    } finally {
+      clearTimeout(timer);
     }
+
+    setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+    // Show unread badge if chat is closed
+    if (!open) setUnread(true);
 
     setLoading(false);
   };
@@ -276,13 +282,29 @@ const reply = data?.reply || "The cosmic signal was unclear. Please try again. �
     }
   };
 
-  // Render bold **text** simply
-  const renderText = (text) =>
+  // Render the reply: **bold**, plus headings and list items if the model uses them anyway.
+  const renderInline = (text, keyPrefix) =>
     text.split(/\*\*(.*?)\*\*/g).map((part, i) =>
       i % 2 === 1
-        ? <strong key={i} style={{ color: "#D4A843", fontWeight: 600 }}>{part}</strong>
+        ? <strong key={`${keyPrefix}-${i}`} style={{ color: "#D4A843", fontWeight: 600 }}>{part}</strong>
         : part
     );
+  const renderText = (text) =>
+    text.split("\n").map((line, i, arr) => {
+      const heading = line.match(/^#{1,6}\s+(.*)$/);
+      const bullet = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      const content = heading
+        ? <strong style={{ color: "#D4A843", fontWeight: 600 }}>{heading[1].replace(/\*\*/g, "")}</strong>
+        : bullet
+          ? <>• {renderInline(bullet[1], i)}</>
+          : renderInline(line, i);
+      return (
+        <span key={i}>
+          {content}
+          {i < arr.length - 1 && <br />}
+        </span>
+      );
+    });
 
   return (
     <>
@@ -396,6 +418,7 @@ const reply = data?.reply || "The cosmic signal was unclear. Please try again. �
         className="astro-bubble"
         onClick={() => setOpen((prev) => !prev)}
         title="Chat with Jyotish AI"
+        aria-label={open ? "Close chat" : "Chat with Jyotish AI"}
       >
         {open ? (
           <span style={{ color: "#040612", fontSize: "1.3rem", fontWeight: 700, lineHeight: 1 }}>✕</span>
